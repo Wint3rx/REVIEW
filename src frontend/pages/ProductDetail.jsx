@@ -81,15 +81,33 @@ export default function ProductDetail() {
                 <p className="text-lg font-semibold text-gray-900">{product.stock}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Precio</p>
+                <p className="text-sm text-gray-600">Precio Compra</p>
                 <p className="text-lg font-semibold text-gray-900">
-                  {formatCurrency(product.price)}
+                  {formatCurrency(product.precio_compra || product.price)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-600">Valor Total</p>
-                <p className="text-lg font-semibold text-gray-900">
-                  {formatCurrency(product.stock * product.price)}
+                <p className="text-sm text-gray-600">Precio Venta</p>
+                <p className="text-lg font-semibold text-green-600">
+                  {formatCurrency(product.precio_venta || (product.precio_compra || product.price) * 1.30)}
+                </p>
+                {!product.precio_venta && (
+                  <p className="text-xs text-gray-500 mt-1">+30% automático</p>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-gray-200">
+              <div>
+                <p className="text-sm text-gray-600">Valor Total Compra</p>
+                <p className="text-xl font-bold text-gray-900">
+                  {formatCurrency(product.stock * (product.precio_compra || product.price))}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600">Valor Total Venta</p>
+                <p className="text-xl font-bold text-green-600">
+                  {formatCurrency(product.stock * (product.precio_venta || (product.precio_compra || product.price) * 1.30))}
                 </p>
               </div>
             </div>

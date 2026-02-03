@@ -8,7 +8,7 @@ use std::sync::Arc;
 use crate::error::{AppError, Result};
 use crate::models::{
     ApiResponse, CreateProductRequest, Product, StockOperationRequest, 
-    StockTransaction, UpdateProductRequest,
+    UpdateProductRequest,
 };
 use crate::AppState;
 
@@ -61,8 +61,14 @@ pub async fn create_product(
         return Err(AppError::Validation("Stock cannot be negative".to_string()));
     }
 
-    if payload.price < 0.0 {
-        return Err(AppError::Validation("Price cannot be negative".to_string()));
+    if payload.precio_compra < 0.0 {
+        return Err(AppError::Validation("Precio de compra cannot be negative".to_string()));
+    }
+
+    if let Some(pv) = payload.precio_venta {
+        if pv < 0.0 {
+            return Err(AppError::Validation("Precio de venta cannot be negative".to_string()));
+        }
     }
 
     // Check if ID already exists
@@ -82,8 +88,8 @@ pub async fn create_product(
     let now = Utc::now();
     let product = sqlx::query_as::<_, Product>(
         r#"
-        INSERT INTO products (id, name, category, stock, price, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO products (id, name, category, stock, price, precio_compra, precio_venta, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *
         "#,
     )
@@ -91,7 +97,9 @@ pub async fn create_product(
     .bind(&payload.name)
     .bind(&payload.category)
     .bind(payload.stock)
-    .bind(payload.price)
+    .bind(payload.precio_compra) // Mantener price igual a precio_compra para compatibilidad
+    .bind(payload.precio_compra)
+    .bind(payload.precio_venta)
     .bind(now)
     .bind(now)
     .fetch_one(state.db.pool())
@@ -118,28 +126,37 @@ pub async fn update_product(
 
     let name = payload.name.unwrap_or(existing.name);
     let category = payload.category.unwrap_or(existing.category);
-    let price = payload.price.unwrap_or(existing.price);
+    let precio_compra = payload.precio_compra.unwrap_or(existing.precio_compra);
+    let precio_venta = payload.precio_venta.or(existing.precio_venta);
 
     if name.is_empty() {
         return Err(AppError::Validation("Product name cannot be empty".to_string()));
     }
 
-    if price < 0.0 {
-        return Err(AppError::Validation("Price cannot be negative".to_string()));
+    if precio_compra < 0.0 {
+        return Err(AppError::Validation("Precio de compra cannot be negative".to_string()));
+    }
+
+    if let Some(pv) = precio_venta {
+        if pv < 0.0 {
+            return Err(AppError::Validation("Precio de venta cannot be negative".to_string()));
+        }
     }
 
     let now = Utc::now();
     let product = sqlx::query_as::<_, Product>(
         r#"
         UPDATE products 
-        SET name = ?, category = ?, price = ?, updated_at = ?
+        SET name = ?, category = ?, price = ?, precio_compra = ?, precio_venta = ?, updated_at = ?
         WHERE id = ?
         RETURNING *
         "#,
     )
     .bind(name)
     .bind(category)
-    .bind(price)
+    .bind(precio_compra) // Mantener price sincronizado con precio_compra
+    .bind(precio_compra)
+    .bind(precio_venta)
     .bind(now)
     .bind(&id)
     .fetch_one(state.db.pool())

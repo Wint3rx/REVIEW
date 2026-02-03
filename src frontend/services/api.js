@@ -68,11 +68,63 @@ export const productService = {
   },
 }
 
-export const backupService = {
-  // Trigger manual backup
-  trigger: async () => {
-    const { data } = await api.post('/backup/trigger')
+export const exportService = {
+  // Export inventory to Excel
+  downloadExcel: async (tipo = 'inventario') => {
+    const response = await axios.get(
+      `${API_BASE_URL.replace('/api', '')}/api/inventory/export?tipo=${tipo}`,
+      {
+        responseType: 'blob',
+        headers: {
+          'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        },
+      }
+    )
+    
+    // Extract filename from Content-Disposition header
+    const contentDisposition = response.headers['content-disposition']
+    let filename = `Reporte_${new Date().toISOString().split('T')[0]}.xlsx`
+    
+    if (contentDisposition) {
+      const filenameMatch = contentDisposition.match(/filename="(.+)"/)
+      if (filenameMatch) {
+        filename = filenameMatch[1]
+      }
+    }
+    
+    // Create download link
+    const url = window.URL.createObjectURL(new Blob([response.data]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', filename)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.URL.revokeObjectURL(url)
+    
+    return { success: true, filename }
+  },
+}
+
+export const ventasService = {
+  // Procesar venta
+  procesar: async (ventaData) => {
+    const { data } = await api.post('/ventas', ventaData)
     return data
+  },
+
+  // Obtener historial de ventas
+  getHistorial: async () => {
+    const { data } = await api.get('/ventas/historial')
+    return data.data
+  },
+}
+
+export const estadisticasService = {
+  // Obtener estadísticas financieras
+  getEstadisticas: async () => {
+    const { data } = await api.get('/estadisticas')
+    return data.data
   },
 }
 

@@ -73,8 +73,12 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/products/:id/stock/remove", post(handlers::products::remove_stock))
         // Search
         .route("/api/products/search/:query", get(handlers::products::search_products))
-        // Backup
-        .route("/api/backup/trigger", post(handlers::backup::trigger_backup))
+        // Export to Excel
+        .route("/api/inventory/export", get(handlers::export::export_inventory))
+        // Ventas (POS)
+        .route("/api/ventas", post(handlers::ventas::procesar_transaccion_venta))
+        .route("/api/ventas/historial", get(handlers::ventas::obtener_historial_ventas))
+        .route("/api/estadisticas", get(handlers::ventas::obtener_estadisticas_financieras))
         .layer(cors)
         .with_state(state);
 

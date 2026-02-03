@@ -8,7 +8,8 @@ export default function ProductModal({ product, onClose, onSave }) {
       name: '',
       category: '',
       stock: 0,
-      price: 0,
+      precio_compra: 0,
+      precio_venta: null,
     }
   )
   const [errors, setErrors] = useState({})
@@ -17,9 +18,20 @@ export default function ProductModal({ product, onClose, onSave }) {
 
   const handleChange = (e) => {
     const { name, value, type } = e.target
+    let processedValue = value
+    
+    if (type === 'number') {
+      // Para precio_venta, permitir que esté vacío (null)
+      if (name === 'precio_venta' && value === '') {
+        processedValue = null
+      } else {
+        processedValue = parseFloat(value) || 0
+      }
+    }
+    
     setFormData((prev) => ({
       ...prev,
-      [name]: type === 'number' ? parseFloat(value) || 0 : value,
+      [name]: processedValue,
     }))
     // Clear error for this field
     if (errors[name]) {
@@ -48,8 +60,12 @@ export default function ProductModal({ product, onClose, onSave }) {
       newErrors.stock = 'El stock no puede ser negativo'
     }
 
-    if (formData.price <= 0) {
-      newErrors.price = 'El precio debe ser mayor a 0'
+    if (formData.precio_compra <= 0) {
+      newErrors.precio_compra = 'El precio de compra debe ser mayor a 0'
+    }
+
+    if (formData.precio_venta && formData.precio_venta <= 0) {
+      newErrors.precio_venta = 'El precio de venta debe ser mayor a 0'
     }
 
     setErrors(newErrors)
@@ -59,7 +75,12 @@ export default function ProductModal({ product, onClose, onSave }) {
   const handleSubmit = (e) => {
     e.preventDefault()
     if (validate()) {
-      onSave(formData)
+      // Limpiar precio_venta si está vacío o es null
+      const dataToSave = { ...formData }
+      if (!dataToSave.precio_venta || dataToSave.precio_venta === '') {
+        dataToSave.precio_venta = null
+      }
+      onSave(dataToSave)
     }
   }
 
@@ -152,19 +173,41 @@ export default function ProductModal({ product, onClose, onSave }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Precio (USD) *
+              Precio de Compra (Q) *
             </label>
             <input
               type="number"
-              name="price"
-              value={formData.price}
+              name="precio_compra"
+              value={formData.precio_compra}
               onChange={handleChange}
               className="input-field"
               step="0.01"
               min="0"
             />
-            {errors.price && (
-              <p className="mt-1 text-sm text-red-600">{errors.price}</p>
+            {errors.precio_compra && (
+              <p className="mt-1 text-sm text-red-600">{errors.precio_compra}</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Precio de Venta (Q)
+            </label>
+            <input
+              type="number"
+              name="precio_venta"
+              value={formData.precio_venta || ''}
+              onChange={handleChange}
+              className="input-field"
+              step="0.01"
+              min="0"
+              placeholder="Opcional"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Si se deja vacío, se aplicará el margen de ganancia automático (30%)
+            </p>
+            {errors.precio_venta && (
+              <p className="mt-1 text-sm text-red-600">{errors.precio_venta}</p>
             )}
           </div>
 

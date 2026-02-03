@@ -91,7 +91,7 @@ export default function ProductTable({ products, onEdit, onDelete, onStockChange
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatCurrency(product.price)}
+                    {formatCurrency(product.precio_compra || product.price)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {formatDate(product.updated_at)}

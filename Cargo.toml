@@ -1,6 +1,6 @@
 [package]
 name = "inventory-manager-backend"
-version = "0.1.0"
+version = "2.1.0"
 edition = "2021"
 
 [dependencies]
@@ -27,6 +27,10 @@ uuid = { version = "1.6", features = ["v4", "serde"] }
 dotenv = "0.15"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+rust_decimal = { version = "1.33", features = ["serde"] }
+
+# Excel Export
+rust_xlsxwriter = "0.72"
 
 # Email
 lettre = { version = "0.11", features = ["tokio1-native-tls", "smtp-transport", "builder"] }
